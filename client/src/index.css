@@ -4,84 +4,257 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
-body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background 0.2s, color 0.2s; }
-
-/* ── Theme variables ───────────────────────────────────────────────── */
-:root[data-theme="dark"] {
-  --bg-app:       #0f172a;
-  --bg-surface:   #1e293b;
-  --bg-card:      #1e293b;
-  --bg-input:     rgba(255,255,255,0.07);
-  --border:       rgba(255,255,255,0.10);
-  --text-primary: #f1f5f9;
-  --text-muted:   #94a3b8;
-  --brand:        #e94560;
-  --brand-dark:   #c73652;
-  --shadow:       0 25px 60px rgba(0,0,0,0.5);
-}
-
-:root[data-theme="light"] {
-  --bg-app:       #f0f4f8;
-  --bg-surface:   #ffffff;
-  --bg-card:      #ffffff;
-  --bg-input:     #f8fafc;
-  --border:       #e2e8f0;
-  --text-primary: #0f172a;
-  --text-muted:   #64748b;
-  --brand:        #e94560;
-  --brand-dark:   #c73652;
-  --shadow:       0 25px 60px rgba(0,0,0,0.12);
-}
 
 body {
-  background: var(--bg-app);
-  color: var(--text-primary);
+  font-family: 'Lato', 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #F2EAD0;
+  min-height: 100vh;
+  font-size: 14px;
+  letter-spacing: 0.01em;
 }
 
-/* ── Clerk overrides (scoped to both themes) ───────────────────────── */
+/* Elegant serif for titles, labels, headings */
+.font-serif {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PARCHMENT THEME — warm cream, dark brown text
+   Applied via data-theme="dark" (ThemeContext default).
+   The attribute name is legacy — this IS the only theme.
+═══════════════════════════════════════════════════════ */
+:root[data-theme="dark"] {
+  --divider:            rgba(120,80,30,0.15);
+
+  /* Backgrounds — slightly deeper cream for cards/shimmer */
+  --bg-app:             #F2EAD0;
+  --bg-surface:         #EDE4C6;
+  --bg-card:            #E8DDB8;
+  --bg-card-2:          #DFD2A4;
+
+  /* Text — dark warm browns on cream */
+  --text-primary:       #1C1208;
+  --text-secondary:     #5C4520;
+  --text-muted:         #8C6A38;
+
+  /* Gold — deeper tones so they read on light background */
+  --gold:               #9A6E10;
+  --gold-light:         #B88A18;
+  --gold-dim:           #7A5810;
+  --gold-glow:          rgba(154,110,16,0.18);
+  --gold-gradient:      linear-gradient(135deg, #B88A18 0%, #9A6E10 55%, #7A5810 100%);
+
+  /* Board */
+  --board-border:       #A07840;
+  --board-shadow:       0 20px 55px rgba(80,45,5,0.38), 0 6px 18px rgba(100,60,10,0.22), 0 0 0 1px rgba(140,100,40,0.28);
+
+  /* Buttons */
+  --btn-ghost-bg:       rgba(120,80,30,0.07);
+  --btn-ghost-border:   rgba(120,80,30,0.18);
+  --btn-ghost-text:     #5C4520;
+
+  /* Status — darker so readable on cream */
+  --status-good:        #1A7A3C;
+  --status-thinking:    #B05A08;
+  --status-gameover:    #9A6E10;
+
+  --border:             rgba(120,80,30,0.15);
+  --border-strong:      rgba(120,80,30,0.28);
+  --border-card:        rgba(120,80,30,0.12);
+  --shadow-sm:          0 1px 4px rgba(80,45,5,0.14);
+  --shadow-md:          0 4px 20px rgba(80,45,5,0.18);
+  --shadow-card:        0 2px 12px rgba(80,45,5,0.14);
+}
+
+/* ═══════════════════════════════════════════════════════
+   LIGHT THEME — Warm Premium
+═══════════════════════════════════════════════════════ */
+:root[data-theme="light"] {
+  --surface:            rgba(248, 250, 255, 0.98);
+  --surface-border:     rgba(160,120,32,0.20);
+  --divider:            rgba(0,0,0,0.065);
+  --panel-bg:           rgba(0,0,0,0.025);
+  --header-bg:          rgba(255,255,255,0.60);
+  --footer-bg:          rgba(0,0,0,0.03);
+  --bg-app:             #dce3f0;
+  --bg-surface:         #f5f8ff;
+  --bg-card:            #ffffff;
+  --bg-card-2:          #f2f5ff;
+  --text-primary:       #141928;
+  --text-secondary:     #4f5d78;
+  --text-muted:         #9aaabf;
+  --gold:               #A07820;
+  --gold-light:         #C49B2A;
+  --gold-dim:           #7A5C10;
+  --gold-glow:          rgba(160,120,32,0.12);
+  --gold-gradient:      linear-gradient(135deg, #C49B2A 0%, #A07820 100%);
+  --board-border:       #B08D57;
+  --board-shadow:       0 20px 52px rgba(20,30,60,0.22), 0 0 18px rgba(160,120,32,0.10);
+  --btn-ghost-bg:       #f0f3fa;
+  --btn-ghost-border:   #d8deee;
+  --btn-ghost-text:     #4f5d78;
+  --status-good:        #16a34a;
+  --status-thinking:    #d97706;
+  --status-gameover:    #A07820;
+  --brand:              #A07820;
+  --brand-dark:         #7A5C10;
+  --brand-glow:         rgba(160,120,32,0.12);
+  --brand-gradient:     linear-gradient(135deg, #C49B2A 0%, #A07820 100%);
+  --border:             #dde3ef;
+  --border-strong:      #c4ccdf;
+  --border-card:        #e4e9f4;
+  --border-accent:      rgba(160,120,32,0.28);
+  --shadow-sm:          0 1px 4px rgba(20,30,60,0.09);
+  --shadow-md:          0 4px 20px rgba(20,30,60,0.13);
+  --shadow-card:        0 2px 12px rgba(20,30,60,0.09);
+  --gradient-card:      linear-gradient(160deg, #ffffff 0%, #f8faff 100%);
+  --gradient-header:    transparent;
+  --gradient-panel:     transparent;
+  --gold-border-gradient: rgba(160,120,32,0.22);
+}
+
+:root[data-theme="light"] body { background: #d8e0ef; }
+
+/* ═══════════════════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════════════════ */
+.font-mono { font-family: 'DM Mono', 'Fira Code', 'Consolas', monospace; }
+
+/* Gold gradient text */
+.text-gold {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+/* Panel section label — serif for elegance */
+.section-label {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+
+/* Thin horizontal divider */
+.panel-divider {
+  height: 1px;
+  background: var(--divider);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════════════ */
+::-webkit-scrollbar       { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(120,80,30,0.22); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(120,80,30,0.40); }
+:root[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); }
+
+/* ═══════════════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════════════ */
+@keyframes shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position:  600px 0; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes float-in {
+  from { opacity: 0; transform: translateY(3px) scale(0.988); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes spin-s {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(1.4); }
+}
+@keyframes gold-line-glow {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1; }
+}
+
+.animate-fade-up  { animation: fade-up  0.25s ease both; }
+.animate-float-in { animation: float-in 0.30s cubic-bezier(0.22,1,0.36,1) both; }
+.animate-spin-s   { animation: spin-s   1.3s linear infinite; }
+
+/* Auth page animations */
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes piece-float {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50%       { transform: translateY(-7px) rotate(2deg); }
+}
+@keyframes glow-pulse {
+  0%, 100% { text-shadow: 0 0 0px transparent; }
+  50%       { text-shadow: 0 0 22px rgba(154,110,16,0.35); }
+}
+
+.animate-slide-left  { animation: slide-in-left  0.55s cubic-bezier(0.22,1,0.36,1) both; }
+.animate-slide-right { animation: slide-in-right 0.55s cubic-bezier(0.22,1,0.36,1) both; }
+.animate-piece-float { animation: piece-float 4s ease-in-out infinite; }
+.animate-glow-pulse  { animation: glow-pulse  3s ease-in-out infinite; }
+
+.shimmer {
+  background: linear-gradient(90deg,
+    var(--bg-card)   0%,
+    var(--bg-card-2) 45%,
+    var(--bg-card)   90%
+  );
+  background-size: 600px 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CLERK OVERRIDES
+═══════════════════════════════════════════════════════ */
 .cl-rootBox, .cl-card {
   background: var(--bg-card) !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: none !important;
-  border-radius: 16px !important;
+  border: 1px solid var(--border-card) !important;
+  box-shadow: var(--shadow-md) !important;
+  border-radius: 18px !important;
 }
-.cl-headerTitle  { color: var(--text-primary)  !important; font-size: 1.25rem !important; }
-.cl-headerSubtitle { color: var(--text-muted)  !important; }
+.cl-headerTitle    { color: var(--text-primary) !important; font-weight: 700 !important; }
+.cl-headerSubtitle { color: var(--text-secondary) !important; }
 .cl-socialButtonsBlockButton {
-  background: var(--bg-input)  !important;
+  background: var(--btn-ghost-bg) !important;
   border: 1px solid var(--border) !important;
-  color: var(--text-primary)   !important;
-  border-radius: 10px          !important;
-  font-weight: 600             !important;
-  transition: all 0.15s        !important;
+  color: var(--text-primary) !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  transition: all 0.15s !important;
 }
-.cl-socialButtonsBlockButton:hover {
-  border-color: var(--brand)   !important;
-  background: rgba(233,69,96,0.06) !important;
-}
+.cl-socialButtonsBlockButton:hover { border-color: var(--gold) !important; }
 .cl-socialButtonsBlockButtonText { color: var(--text-primary) !important; }
-.cl-dividerLine   { background: var(--border)     !important; }
-.cl-dividerText   { color: var(--text-muted)       !important; }
-.cl-formFieldLabel { color: var(--text-primary)    !important; font-weight: 500 !important; }
+.cl-dividerLine  { background: var(--border) !important; }
+.cl-dividerText  { color: var(--text-muted) !important; }
+.cl-formFieldLabel { color: var(--text-secondary) !important; font-weight: 500 !important; font-size: 0.8rem !important; }
 .cl-formFieldInput {
-  background: var(--bg-input)  !important;
+  background: var(--btn-ghost-bg) !important;
   border: 1px solid var(--border) !important;
-  color: var(--text-primary)   !important;
-  border-radius: 10px          !important;
+  color: var(--text-primary) !important;
+  border-radius: 10px !important;
 }
-.cl-formFieldInput:focus {
-  border-color: var(--brand)   !important;
-  box-shadow: 0 0 0 3px rgba(233,69,96,0.15) !important;
-}
+.cl-formFieldInput:focus { border-color: var(--gold) !important; box-shadow: 0 0 0 3px var(--gold-glow) !important; }
 .cl-formButtonPrimary {
-  background: var(--brand)     !important;
-  border-radius: 10px          !important;
-  font-weight: 700             !important;
-  letter-spacing: 0.01em       !important;
+  background: var(--gold-gradient) !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  color: #0d1020 !important;
 }
-.cl-formButtonPrimary:hover { background: var(--brand-dark) !important; }
-.cl-footerActionText  { color: var(--text-muted)   !important; }
-.cl-footerActionLink  { color: var(--brand)         !important; font-weight: 600 !important; }
-.cl-identityPreviewText,
-.cl-userPreviewSecondaryIdentifier { color: var(--text-muted) !important; }
-.cl-internal-b3fm6y { color: var(--text-muted) !important; }
+.cl-footerActionText { color: var(--text-muted) !important; }
+.cl-footerActionLink { color: var(--gold) !important; font-weight: 600 !important; }

@@ -43,17 +43,18 @@ router.post('/', explainLimiter, async (req, res) => {
 ${mover} just played: ${san} (${piece ?? 'piece'} from ${from} to ${to}).
 Move number: ${moveNumber ?? '?'}. Recent moves: ${recentMoves || 'opening'}.
 
-Write exactly 3 short sentences — no bullet points, no headers:
-1. Simply describe what piece moved and where.
-2. Explain the main strategic or tactical idea behind this move in plain language (define any chess term you use).
-3. Give the student one concrete thing to think about on their next turn.
+Write exactly 4 sentences — no bullet points, no headers, no labels:
+1. Describe what piece moved and where in one clear sentence.
+2. Explain the main idea or purpose of this move in plain language — define any chess term you use (like "fork", "pin", "development", "control").
+3. Mention any immediate threat this move creates OR any weakness it might leave behind.
+4. Give the student one concrete, actionable thing to focus on for their very next move.
 
-Keep the tone friendly and encouraging. Under 70 words total.`
+Be warm, specific, and educational. Under 100 words total.`
 
   try {
     const message = await client.messages.create({
-      model:      'claude-haiku-4-5-20251001',
-      max_tokens: 200,
+      model:      'claude-haiku-4-5',
+      max_tokens: 280,
       messages:   [{ role: 'user', content: prompt }],
     })
     res.json({ explanation: message.content[0]?.text ?? '' })

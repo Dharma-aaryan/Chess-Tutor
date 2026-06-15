@@ -3,29 +3,31 @@ import { Chess } from 'chess.js'
 
 const PIECE_NAMES = { p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' }
 
-const TIPS = [
-  'Control the center — the squares e4, d4, e5, d5 are the most important on the board.',
-  'Develop your pieces early! Move knights and bishops out before attacking.',
-  'Castle early to protect your king and connect your rooks.',
-  "Don't move the same piece twice in the opening unless you must.",
-  'A fork attacks two enemy pieces at once with a single move — very powerful!',
-  'A pin stops a piece from moving because it would expose something more valuable behind it.',
-  'Rooks belong on open files — columns with no pawns blocking them.',
-  'Bishops are long-range — keep diagonals open so they can be active.',
-  'Before each move, ask: can my opponent capture my piece after I move it?',
-  'A passed pawn (no enemy pawns in its way) is a major asset — push it toward promotion!',
-  'In the endgame, your king becomes a fighting piece — activate it!',
-  'Knights are most powerful in the center and weakest on the edges.',
-  "Think about your opponent's plans, not just your own.",
-  'When ahead in material, swap pieces to simplify the game.',
-  'Doubled pawns (two pawns on the same file) are usually a weakness — avoid them.',
+// Difficulty → server depth mapping (4 UI levels → 3 engine depths)
+const DIFFICULTY_DEPTH = { 1: 1, 2: 2, 3: 3, 4: 3 }
+
+const CONCEPTS = [
+  { title: 'Center Control', text: 'Control the center — e4, d4, e5, d5 are the most important squares. Pieces in the center have more options and power.' },
+  { title: 'Piece Development', text: 'Develop your pieces early! Move knights and bishops out before launching attacks. Undeveloped pieces are sleeping soldiers.' },
+  { title: 'King Safety', text: 'Castle early to protect your king and connect your rooks. An exposed king in the center is a liability throughout the game.' },
+  { title: 'Tempo & Efficiency', text: "Don't move the same piece twice in the opening unless forced. Each move should develop a new piece or improve your position." },
+  { title: 'Tactics: Fork', text: 'A fork attacks two enemy pieces at once with a single move — very powerful! Knights are the best forking pieces.' },
+  { title: 'Tactics: Pin', text: 'A pin stops a piece from moving because it would expose something more valuable behind it. Bishops and rooks excel at pinning.' },
+  { title: 'Rook Activity', text: 'Rooks belong on open files — columns with no pawns blocking them. Double your rooks on open files for maximum power.' },
+  { title: 'Bishop Power', text: 'Bishops are long-range — keep diagonals open so they can be active. A bad bishop locked behind its own pawns is nearly useless.' },
+  { title: 'Move Safety', text: 'Before each move, ask: can my opponent capture my piece after I move it? This single habit prevents most beginner mistakes.' },
+  { title: 'Passed Pawns', text: 'A passed pawn (no enemy pawns blocking its path) is a major asset — push it toward promotion! Passed pawns decide endgames.' },
+  { title: 'Endgame King', text: 'In the endgame, your king becomes a fighting piece — activate it! A centralized king often decides who wins.' },
+  { title: 'Knight Placement', text: 'Knights are most powerful in the center and weakest on the edges. A knight on the rim is dim — keep it near the action.' },
+  { title: 'Opponent Awareness', text: "Always think about your opponent's plans, not just your own. Ask yourself: what is their best move before deciding yours?" },
+  { title: 'Material Trades', text: 'When ahead in material, swap pieces to simplify the game. Reducing complexity makes your advantage easier to convert.' },
+  { title: 'Pawn Structure', text: 'Doubled pawns (two pawns on the same file) are usually a weakness. Avoid them unless you get strong compensation in activity.' },
 ]
 
-function randomTip() {
-  return TIPS[Math.floor(Math.random() * TIPS.length)]
+function randomConcept() {
+  return CONCEPTS[Math.floor(Math.random() * CONCEPTS.length)]
 }
 
-// Simple fetch wrapper — no auth headers needed (Clerk protects the UI)
 async function apiFetch(url, body) {
   const res = await fetch(url, {
     method:  'POST',
@@ -44,10 +46,13 @@ export function useGame() {
   const [captured,     setCaptured]    = useState({ w: [], b: [] })
   const [status,       setStatus]      = useState('Your turn — you play White!')
   const [statusType,   setStatusType]  = useState('normal')
+  const [gameResult,   setGameResult]  = useState(null)  // 'win' | 'loss' | 'draw' | null
   const [coach,        setCoach]       = useState('Welcome! Make your first move — try e4 or d4 to control the center.')
   const [coachLoading, setCoachLoading]= useState(false)
-  const [tip,          setTip]         = useState(TIPS[0])
+  const [concept,      setConcept]     = useState(CONCEPTS[0])
   const [difficulty,   setDifficultyState] = useState(2)
+  const [hint,         setHint]        = useState(null)
+  const [hintLoading,  setHintLoading] = useState(false)
   const [lastMove,     setLastMove]    = useState(null)
   const [gameOver,     setGameOver]    = useState(false)
 
@@ -59,23 +64,52 @@ export function useGame() {
   // ── End-of-game detection ──────────────────────────────────────────
   const checkGameOver = useCallback((g) => {
     if (!g.isGameOver()) return false
+
     let msg
+    let result
+
     if (g.isCheckmate()) {
-      msg = g.turn() === 'w'
-        ? '☠ Checkmate — the AI wins. Try again!'
-        : '🎉 Checkmate — you win!'
-    } else if (g.isStalemate())          msg = "🤝 Stalemate — it's a draw!"
-    else if (g.isInsufficientMaterial()) msg = '🤝 Draw — insufficient material!'
-    else if (g.isThreefoldRepetition())  msg = '🤝 Draw — threefold repetition!'
-    else                                 msg = '🤝 Draw!'
+      if (g.turn() === 'w') {
+        // White to move but in checkmate → Black (AI) won
+        msg    = 'Checkmate — the AI wins. Try again!'
+        result = 'loss'
+      } else {
+        // Black to move but in checkmate → White (player) won
+        msg    = 'Checkmate — you win!'
+        result = 'win'
+      }
+    } else if (g.isStalemate())          { msg = "Stalemate — it's a draw!";          result = 'draw' }
+    else if (g.isInsufficientMaterial()) { msg = 'Draw — insufficient material!';      result = 'draw' }
+    else if (g.isThreefoldRepetition())  { msg = 'Draw — threefold repetition!';       result = 'draw' }
+    else                                 { msg = 'Draw!';                              result = 'draw' }
+
     setStatus(msg)
     setStatusType('gameover')
+    setGameResult(result)
     setGameOver(true)
-    setCoach(g.turn() === 'b'
-      ? 'Amazing — you won! 🏆 Every game sharpens your pattern recognition.'
+    setCoach(result === 'win'
+      ? 'Amazing — you won! Every game sharpens your pattern recognition.'
+      : result === 'draw'
+      ? 'A well-fought draw. Review your moves to find where you could have pressed for a win.'
       : 'The AI won this time. Study where things went wrong and try again — every loss teaches something.')
     return true
   }, [])
+
+  // ── Fetch best-move hint for the player ───────────────────────────
+  const fetchHint = useCallback(async () => {
+    const g = gameRef.current
+    if (g.turn() !== 'w' || g.isGameOver()) return
+    setHintLoading(true)
+    setHint(null)
+    try {
+      const data = await apiFetch('/api/hint', { fen: g.fen(), difficulty: DIFFICULTY_DEPTH[difficulty] ?? difficulty })
+      setHint(data.hint ?? null)
+    } catch (err) {
+      console.error('Hint error:', err.message)
+    } finally {
+      setHintLoading(false)
+    }
+  }, [difficulty])
 
   // ── Fetch coaching explanation ─────────────────────────────────────
   const fetchExplanation = useCallback(async ({ piece, from, to, san, moveNumber, isPlayerMove }) => {
@@ -88,6 +122,7 @@ export function useGame() {
         recentMoves, isPlayerMove,
       })
       setCoach(data.explanation || 'Good move! Think about what comes next.')
+      setConcept(randomConcept())
     } catch (err) {
       console.error('Explain error:', err.message)
       setCoach(`${isPlayerMove ? 'You' : 'The AI'} played ${san}. Think about what this creates!`)
@@ -105,7 +140,7 @@ export function useGame() {
     setStatusType('thinking')
 
     try {
-      const data = await apiFetch('/api/move', { fen: g.fen(), difficulty })
+      const data = await apiFetch('/api/move', { fen: g.fen(), difficulty: DIFFICULTY_DEPTH[difficulty] ?? difficulty })
       if (!data.move) return
 
       const { from, to, promotion } = data.move
@@ -124,7 +159,6 @@ export function useGame() {
       }
       setMoveHistory(prev => [...prev, entry])
       setLastMove({ from, to })
-      setTip(randomTip())
       syncState()
 
       if (checkGameOver(g)) return
@@ -138,6 +172,8 @@ export function useGame() {
         moveNumber: Math.ceil(g.history().length / 2),
         isPlayerMove: false,
       })
+
+      setTimeout(fetchHint, 200)
     } catch (err) {
       console.error('AI move error:', err.message)
       setStatus('Your turn ♔')
@@ -148,14 +184,15 @@ export function useGame() {
         setCoach(`⚠️ Server error (${err.message}). Check the server terminal.`)
       }
     }
-  }, [difficulty, checkGameOver, fetchExplanation, syncState])
+  }, [difficulty, checkGameOver, fetchExplanation, fetchHint, syncState])
 
   // ── Player move ────────────────────────────────────────────────────
-  const onDrop = useCallback((sourceSquare, targetSquare, piece) => {
+  const onDrop = useCallback((sourceSquare, targetSquare) => {
     if (gameOver || gameRef.current.turn() !== 'w') return false
 
-    const pieceType = piece?.slice(-1).toLowerCase()
-    const promotion = pieceType === 'p' && targetSquare[1] === '8' ? 'q' : undefined
+    // Detect promotion directly from game state — avoids ambiguous piece string formats
+    const movingPiece = gameRef.current.get(sourceSquare)
+    const promotion   = movingPiece?.type === 'p' && targetSquare[1] === '8' ? 'q' : undefined
 
     let result
     try {
@@ -176,6 +213,7 @@ export function useGame() {
     }
     setMoveHistory(prev => [...prev, entry])
     setLastMove({ from: sourceSquare, to: targetSquare })
+    setHint(null)
     syncState()
 
     if (checkGameOver(gameRef.current)) return true
@@ -211,10 +249,12 @@ export function useGame() {
       return { w, b }
     })
     setGameOver(false)
+    setGameResult(null)
     setStatus('Your turn ♔')
     setStatusType('normal')
     setCoach('Move undone! Try a different approach.')
     setLastMove(null)
+    setHint(null)
     syncState()
   }, [syncState])
 
@@ -225,9 +265,11 @@ export function useGame() {
     setCaptured({ w: [], b: [] })
     setStatus('Your turn — you play White!')
     setStatusType('normal')
+    setGameResult(null)
     setCoach('New game! Try e4 or d4 to fight for the center.')
-    setTip(randomTip())
+    setConcept(randomConcept())
     setLastMove(null)
+    setHint(null)
     setGameOver(false)
     syncState()
   }, [syncState])
@@ -238,8 +280,9 @@ export function useGame() {
   }, [])
 
   return {
-    position, moveHistory, captured, status, statusType,
-    coach, coachLoading, tip, difficulty, lastMove, gameOver,
+    position, moveHistory, captured, status, statusType, gameResult,
+    coach, coachLoading, concept, difficulty, lastMove, gameOver,
+    hint, hintLoading, fetchHint,
     onDrop, undoMove, newGame, setDifficulty,
     legalMoves: () => gameRef.current.moves({ verbose: true }),
   }

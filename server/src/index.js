@@ -6,6 +6,7 @@ const cors    = require('cors')
 const { apiLimiter } = require('./middleware/rateLimiter')
 const moveRouter    = require('./routes/move')
 const explainRouter = require('./routes/explain')
+const hintRouter    = require('./routes/hint')
 
 const app  = express()
 const PORT = process.env.PORT || 3001
@@ -35,6 +36,7 @@ app.use('/api', (req, _res, next) => {
 app.use('/api',         apiLimiter)
 app.use('/api/move',    moveRouter)
 app.use('/api/explain', explainRouter)
+app.use('/api/hint',    hintRouter)
 
 // ── 404 ───────────────────────────────────────────────────────────────
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }))
